@@ -171,7 +171,7 @@ function(vcmi_deploy_qt_runtime targetBinary)
 				"-DLOCK_FILE=${CMAKE_BINARY_DIR}/windeployqt.lock"
 				"-DWINDEPLOYQT=${TOOL_WINDEPLOYQT}"
 				"-DTARGET_FILE=$<TARGET_FILE:${targetBinary}>"
-				-P "${CMAKE_SOURCE_DIR}/cmake_modules/RunWinDeployQtLocked.cmake"
+				-P "${PROJECT_SOURCE_DIR}/cmake_modules/RunWinDeployQtLocked.cmake"
 			VERBATIM
 		)
 	else()
