@@ -601,7 +601,8 @@ MapRendererOverlay::MapRendererOverlay()
 	, imageSpellRange(ENGINE->renderHandler().loadImage(ImagePath::builtin("debug/spellRange"), EImageBlitMode::COLORKEY))
 	, imageEvent(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("AVZevnt0"), EImageBlitMode::COLORKEY)->getImage(0))
 	, imageGrail(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("AVZgrail"), EImageBlitMode::COLORKEY)->getImage(0))
-	, grailPos(GAME->server().client->gameState().getMap().grailPos)
+	// in a live game this is the grail location; standalone tools (e.g. wallpaper renderer) have no client, default to an off-map position
+	, grailPos(GAME->server().client ? GAME->server().client->gameState().getMap().grailPos : int3(-1, -1, -1))
 {
 }
 
@@ -610,7 +611,7 @@ void MapRendererOverlay::renderTile(IMapRendererContext & context, Canvas & targ
 	if(context.showGrid())
 		target.draw(imageGrid, Point(0,0));
 
-	if(GAME->interface()->cb->getStartInfo()->extraOptionsInfo.cheatsAllowed && (context.showVisitable() || context.showBlocked() || context.showInvisible()))
+	if(GAME->interface() && GAME->interface()->cb->getStartInfo()->extraOptionsInfo.cheatsAllowed && (context.showVisitable() || context.showBlocked() || context.showInvisible()))
 	{
 		bool blocking = false;
 		bool visitable = false;

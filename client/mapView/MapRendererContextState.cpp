@@ -29,7 +29,8 @@ static bool compareObjectBlitOrder(ObjectInstanceID left, ObjectInstanceID right
 }
 
 MapRendererContextState::MapRendererContextState()
-	: objects(GAME->interface()->cb->getMapSize())
+	// source map size from the loaded map handler rather than the player interface, so standalone tools without a live game (e.g. wallpaper renderer) work too
+	: objects(int3(GAME->map().getMap()->width, GAME->map().getMap()->height, GAME->map().getMap()->levels()))
 {
 	logGlobal->debug("Loading map objects");
 	for(const auto & obj : GAME->map().getMap()->getObjects())
@@ -48,7 +49,7 @@ void MapRendererContextState::addObject(const CGObjectInstance * obj)
 		{
 			int3 currTile(obj->anchorPos().x - fx, obj->anchorPos().y - fy, obj->anchorPos().z);
 
-			if(GAME->interface()->cb->isInTheMap(currTile) && obj->coveringAt(currTile))
+			if(GAME->map().getMap()->isInTheMap(currTile) && obj->coveringAt(currTile))
 			{
 				auto & container = objects[currTile];
 				auto position = std::upper_bound(container.begin(), container.end(), obj->id, compareObjectBlitOrder);
@@ -73,7 +74,9 @@ void MapRendererContextState::addMovingObject(const CGObjectInstance * object, c
 		{
 			int3 currTile(x, y, object->anchorPos().z);
 
-			if(GAME->interface()->cb->isInTheMap(currTile))
+			// read map bounds from the loaded map rather than the player interface, so standalone
+			// tools without a live game (e.g. the wallpaper renderer's hero-walk mode) work too
+			if(GAME->map().getMap()->isInTheMap(currTile))
 			{
 				auto & container = objects[currTile];
 				auto position = std::upper_bound(container.begin(), container.end(), object->id, compareObjectBlitOrder);
